@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- Deep space navy background -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e1a33"/>
+      <stop offset="0.52" stop-color="#091121"/>
+      <stop offset="1" stop-color="#040812"/>
+    </linearGradient>
+
+    <!-- Soft cyan / violet light behind the brain -->
+    <radialGradient id="auraCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#0ea5e9" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraViolet" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.34"/>
+      <stop offset="0.6" stop-color="#6d28d9" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#6d28d9" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Luminous icy-glass brain -->
+    <linearGradient id="brainFill" x1="0.28" y1="0.05" x2="0.72" y2="0.98">
+      <stop offset="0" stop-color="#f2fcff"/>
+      <stop offset="0.32" stop-color="#c5ebff"/>
+      <stop offset="0.62" stop-color="#93c5ff"/>
+      <stop offset="0.84" stop-color="#90a8ff"/>
+      <stop offset="1" stop-color="#9b8cff"/>
+    </linearGradient>
+    <linearGradient id="brainRim" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="0.5" stop-color="#a5f3fc" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#c4b5fd" stop-opacity="0.62"/>
+    </linearGradient>
+    <radialGradient id="brainSheen" cx="0.42" cy="0.2" r="0.78">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.44"/>
+      <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+    </linearGradient>
+
+    <clipPath id="roundClip">
+      <rect x="20" y="20" width="472" height="472" rx="108"/>
+    </clipPath>
+    <clipPath id="brainClip">
+      <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z"/>
+      <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z" transform="translate(512 0) scale(-1 1)"/>
+    </clipPath>
+
+    <filter id="brainGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- App tile -->
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#bg)"/>
+
+  <g clip-path="url(#roundClip)">
+    <!-- Ambient aurora -->
+    <circle cx="152" cy="128" r="228" fill="url(#auraViolet)"/>
+    <circle cx="372" cy="372" r="238" fill="url(#auraCyan)"/>
+
+    <!-- Faint orbital scan ring -->
+    <circle cx="256" cy="246" r="206" fill="none" stroke="#8ad8ff" stroke-opacity="0.10" stroke-width="2"/>
+    <circle cx="256" cy="246" r="206" fill="none" stroke="#c4b5fd" stroke-opacity="0.42" stroke-width="3" stroke-linecap="round" stroke-dasharray="74 1220" transform="rotate(-38 256 246)"/>
+    <circle cx="439" cy="175" r="4.5" fill="#a5f3fc" fill-opacity="0.8"/>
+    <circle cx="79" cy="333" r="3.5" fill="#c4b5fd" fill-opacity="0.72"/>
+
+    <!-- Glow under the brain -->
+    <g filter="url(#brainGlow)" opacity="0.70">
+      <path fill="#22d3ee" d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z"/>
+      <path fill="#7c8cff" transform="translate(512 0) scale(-1 1)" d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z"/>
+    </g>
+
+    <!-- Top-down brain: two symmetric hemispheres -->
+    <g id="brain">
+      <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z" fill="url(#brainFill)"/>
+      <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z" fill="url(#brainFill)" transform="translate(512 0) scale(-1 1)"/>
+      <!-- Glassy sheen -->
+      <g clip-path="url(#brainClip)">
+        <rect x="44" y="70" width="424" height="330" fill="url(#brainSheen)"/>
+      </g>
+      <!-- Luminous outer contour -->
+      <g fill="none" stroke="url(#brainRim)" stroke-width="4">
+        <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z"/>
+        <path d="M250 112 C232 92 202 84 178 94 C154 86 128 98 118 122 C94 128 78 150 82 176 C62 194 60 224 78 242 C64 264 74 296 98 306 C100 334 126 354 154 350 C168 374 198 382 220 368 C238 378 250 368 250 350 Z" transform="translate(512 0) scale(-1 1)"/>
+      </g>
+    </g>
+
+    <!-- Minimal neural folds / circuit traces -->
+    <g fill="none" stroke="#071426" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.58">
+      <g>
+        <path d="M230 126 C210 144 196 168 199 194"/>
+        <path d="M181 113 C167 137 170 162 187 179"/>
+        <path d="M116 151 C129 173 152 188 178 194"/>
+        <path d="M95 211 C123 224 151 229 177 223"/>
+        <path d="M92 250 C121 244 149 252 175 265"/>
+        <path d="M103 299 C131 293 156 282 177 266"/>
+        <path d="M143 335 C156 315 178 301 204 297"/>
+        <path d="M214 365 C212 340 220 316 238 300"/>
+        <path d="M233 147 C218 169 216 194 229 217"/>
+        <path d="M231 273 C218 291 213 311 217 331"/>
+      </g>
+      <g transform="translate(512 0) scale(-1 1)">
+        <path d="M230 126 C210 144 196 168 199 194"/>
+        <path d="M181 113 C167 137 170 162 187 179"/>
+        <path d="M116 151 C129 173 152 188 178 194"/>
+        <path d="M95 211 C123 224 151 229 177 223"/>
+        <path d="M92 250 C121 244 149 252 175 265"/>
+        <path d="M103 299 C131 293 156 282 177 266"/>
+        <path d="M143 335 C156 315 178 301 204 297"/>
+        <path d="M214 365 C212 340 220 316 238 300"/>
+        <path d="M233 147 C218 169 216 194 229 217"/>
+        <path d="M231 273 C218 291 213 311 217 331"/>
+      </g>
+    </g>
+
+    <!-- Tiny neural nodes at the ends of selected folds -->
+    <g fill="#071426" opacity="0.62">
+      <circle cx="199" cy="194" r="6"/><circle cx="177" cy="223" r="6"/><circle cx="204" cy="297" r="6"/>
+      <circle cx="313" cy="194" r="6"/><circle cx="335" cy="223" r="6"/><circle cx="308" cy="297" r="6"/>
+    </g>
+
+    <!-- Dark ++ glyphs: negative-space code on the luminous brain -->
+    <g fill="none" stroke="#060d1a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <g filter="url(#softGlow)" opacity="0.38" stroke="#0ea5e9" stroke-width="36">
+        <path d="M162 246 H230 M196 212 V280"/>
+        <path d="M282 246 H350 M316 212 V280"/>
+      </g>
+      <path d="M162 246 H230 M196 212 V280"/>
+      <path d="M282 246 H350 M316 212 V280"/>
+    </g>
+  </g>
+
+  <!-- Glass rim -->
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="none" stroke="url(#rim)" stroke-width="5"/>
+</svg>

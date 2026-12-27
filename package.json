@@ -1,0 +1,89 @@
+{
+  "name": "bfplusplus-studio",
+  "version": "1.0.0",
+  "description": "BF++ Studio — a beautifully crafted IDE for the BrainFuck++ language, with visual debugging and native Windows EXE compilation.",
+  "main": "src/main/main.js",
+  "author": "BF++ Studio Contributors",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build:runtime": "node scripts/build-runtime.js",
+    "build:icon": "node scripts/build-icon.js",
+    "test": "node --test tests/",
+    "test:native": "node tests/native.test.js",
+    "cli": "node scripts/bfpp.js",
+    "screenshots": "electron scripts/capture.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "studio.bfplusplus.ide",
+    "productName": "BF++ Studio",
+    "copyright": "Copyright © 2026 BF++ Studio Contributors",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md",
+      "LICENSE",
+      "docs/**/*",
+      "build/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime/bfpp-runtime.exe",
+        "to": "runtime/bfpp-runtime.exe"
+      },
+      {
+        "from": "examples",
+        "to": "examples"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "BFPlusPlus-Studio-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BF++ Studio",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "artifactName": "BFPlusPlus-Studio-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BFPlusPlus-Studio-Portable-${version}.${ext}"
+    }
+  }
+}

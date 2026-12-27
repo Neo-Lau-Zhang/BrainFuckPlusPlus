@@ -1,0 +1,68 @@
+[
+  {
+    "id": "hello-world",
+    "file": "hello-world.bfpp",
+    "title": "Hello World",
+    "subtitle": "第一支 BF++ 程序",
+    "description": "经典的第一行输出。先声明内存，再让指针进入数组，用嵌套循环逐格累加出 Hello World! 的每个字符。",
+    "difficulty": "入门",
+    "tags": ["循环", "ASCII", "经典"],
+    "accent": "cyan",
+    "icon": "sparkles"
+  },
+  {
+    "id": "character",
+    "file": "character.bfpp",
+    "title": "字符工厂",
+    "subtitle": "用乘法构造字符 'A'",
+    "description": "10 × 6 + 5 = 65，也就是大写字母 A 的 ASCII 码。用两个内存单元完成一次乘法，再输出字符与换行。",
+    "difficulty": "入门",
+    "tags": ["算术", "ASCII"],
+    "accent": "amber",
+    "icon": "zap"
+  },
+  {
+    "id": "alphabet",
+    "file": "alphabet.bfpp",
+    "title": "字母表",
+    "subtitle": "A → Z 的嵌套循环",
+    "description": "用一个计数器控制 26 次循环，每次输出当前字符并加一，让一整张字母表自动流淌出来。",
+    "difficulty": "进阶",
+    "tags": ["循环", "输出", "ASCII"],
+    "accent": "violet",
+    "icon": "layers"
+  },
+  {
+    "id": "echo",
+    "file": "echo.bfpp",
+    "title": "输入回显",
+    "subtitle": "与 stdin 交互的 ECHO",
+    "description": "运行后在终端输入文字并发送，程序会逐字节回显；输入完成后点击 EOF 结束。用 , 读取、用 . 输出。",
+    "difficulty": "进阶",
+    "tags": ["输入", "交互", "stdin"],
+    "accent": "green",
+    "icon": "terminal"
+  },
+  {
+    "id": "functions",
+    "file": "functions.bfpp",
+    "title": "函数 · Hi!",
+    "subtitle": "共享数组与自定义函数",
+    "description": "四个顶格定义的函数共享同一块内存。主程序用 > 移动指针到干净的单元，再调用函数写入字符并输出 Hi!。",
+    "difficulty": "入门",
+    "tags": ["函数", "共享内存"],
+    "accent": "pink",
+    "icon": "code"
+  },
+  {
+    "id": "recursion",
+    "file": "recursion.bfpp",
+    "title": "递归 · 星号塔",
+    "subtitle": "在调用栈里层层下潜",
+    "description": "函数 stars 递减计数器并递归调用自己，打印三颗星。按 F5 进入调试器，单步观察“调用栈”面板里不断增长的栈帧。",
+    "difficulty": "挑战",
+    "tags": ["递归", "函数", "调用栈"],
+    "accent": "orange",
+    "icon": "cpu"
+  }
+]

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'" />
+  <title>BF++ Studio</title>
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ============================== TITLE BAR ============================== -->
+    <header class="titlebar">
+      <div class="titlebar-brand">
+        <div class="app-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M7 9l5 7-5 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 10h5M19.5 7.5v5M25 17h3M26.5 15.5v3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">BF<span class="brand-plus">++</span></span>
+          <span class="brand-sub">STUDIO</span>
+        </div>
+        <span class="brand-chip">IDE</span>
+      </div>
+      <div class="titlebar-drag">
+        <div class="titlebar-doc">
+          <span class="titlebar-doc-dot"></span>
+          <span id="titlebar-file">未命名.bfpp</span>
+          <span id="titlebar-dirty" class="dirty-flag" hidden>未保存</span>
+        </div>
+      </div>
+      <div class="window-controls">
+        <button class="wc-btn" id="btn-win-min" title="最小化" aria-label="最小化"></button>
+        <button class="wc-btn" id="btn-win-max" title="最大化 / 还原" aria-label="最大化或还原"></button>
+        <button class="wc-btn wc-close" id="btn-win-close" title="关闭" aria-label="关闭"></button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- ============================== ACTIVITY RAIL ============================== -->
+      <nav class="activity-bar" aria-label="主导航">
+        <div class="activity-top">
+          <button class="activity-btn is-active" data-view="files" data-tip="资源管理器"><span class="activity-icon"></span><span class="activity-pip"></span></button>
+          <button class="activity-btn" data-view="examples" data-tip="示例项目"><span class="activity-icon"></span><span class="activity-pip"></span></button>
+          <button class="activity-btn" data-view="learn" data-tip="学习中心"><span class="activity-icon"></span><span class="activity-pip"></span></button>
+          <button class="activity-btn" data-view="settings" data-tip="设置"><span class="activity-icon"></span><span class="activity-pip"></span></button>
+        </div>
+        <div class="activity-bottom">
+          <button class="activity-btn" id="btn-about" data-tip="关于 BF++ Studio"><span class="activity-icon"></span></button>
+        </div>
+      </nav>
+
+      <!-- ============================== SIDEBAR ============================== -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <div class="eyebrow" id="sidebar-eyebrow">EXPLORER</div>
+            <h1 id="sidebar-title">资源管理器</h1>
+          </div>
+          <button class="ghost-icon-btn" id="btn-sidebar-collapse" title="折叠侧栏"><span data-icon="chevronRight"></span></button>
+        </div>
+        <div class="sidebar-views">
+          <!-- Files -->
+          <section class="sidebar-view is-active" data-view-panel="files">
+            <div class="side-actions">
+              <button class="side-btn side-btn-primary" id="btn-open-folder"><span data-icon="folderOpen"></span>打开文件夹</button>
+              <button class="side-btn" id="btn-new-file"><span data-icon="filePlus"></span>新建</button>
+            </div>
+            <div class="side-section">
+              <div class="section-heading">
+                <span class="section-label"><span data-icon="folder"></span>工作区</span>
+                <button class="mini-btn" id="btn-refresh-workspace" title="刷新工作区"><span data-icon="refresh"></span></button>
+              </div>
+              <div id="workspace-root-label" class="workspace-root-label" hidden></div>
+              <div id="workspace-tree" class="workspace-tree"></div>
+            </div>
+            <div class="side-section side-section-grow">
+              <div class="section-heading">
+                <span class="section-label"><span data-icon="sparkles"></span>示例项目</span>
+                <button class="link-btn" id="btn-view-examples">查看全部</button>
+              </div>
+              <div id="quick-examples" class="quick-examples"></div>
+            </div>
+          </section>
+
+          <!-- Examples -->
+          <section class="sidebar-view" data-view-panel="examples">
+            <p class="side-lede">从经典程序到函数与递归，每一个示例都可以直接运行，或者编译为独立 EXE。</p>
+            <div id="example-gallery" class="example-gallery"></div>
+          </section>
+
+          <!-- Learn -->
+          <section class="sidebar-view" data-view-panel="learn">
+            <div class="learn-hero">
+              <div class="learn-hero-glow"></div>
+              <span class="learn-kicker">GET STARTED</span>
+              <h2>十分钟，<br/>学会 BrainFuck++</h2>
+              <p>从内存声明到自定义函数，再到一步步调试你的第一个程序。</p>
+              <button class="learn-cta" id="btn-open-tutorial"><span data-icon="book"></span>打开完整教程<span data-icon="arrowRight"></span></button>
+            </div>
+            <div class="side-section">
+              <div class="section-heading"><span class="section-label">快速参考</span></div>
+              <div class="learn-links">
+                <button class="learn-link" data-tutorial-section="1"><span class="learn-link-no">01</span><div><strong>语言速览</strong><small>一段最小程序的结构</small></div><span data-icon="chevronRight"></span></button>
+                <button class="learn-link" data-tutorial-section="2"><span class="learn-link-no">02</span><div><strong>内存模型</strong><small>为什么开头要写 ++++++++&gt;</small></div><span data-icon="chevronRight"></span></button>
+                <button class="learn-link" data-tutorial-section="3"><span class="learn-link-no">03</span><div><strong>函数</strong><small>定义、调用与共享数组</small></div><span data-icon="chevronRight"></span></button>
+                <button class="learn-link" data-tutorial-section="4"><span class="learn-link-no">04</span><div><strong>指令与错误</strong><small>八种指令与常见报错</small></div><span data-icon="chevronRight"></span></button>
+                <button class="learn-link" data-tutorial-section="6"><span class="learn-link-no">05</span><div><strong>编译为 EXE</strong><small>把程序分享给任何人</small></div><span data-icon="chevronRight"></span></button>
+              </div>
+            </div>
+            <div class="side-section">
+              <div class="section-heading"><span class="section-label">文档</span></div>
+              <div class="doc-actions">
+                <button class="doc-action" id="btn-open-reference"><span data-icon="fileCode"></span><div><strong>语言参考手册</strong><small>docs/tutorial.md</small></div><span data-icon="external"></span></button>
+                <button class="doc-action" id="btn-open-readme"><span data-icon="book"></span><div><strong>项目 README</strong><small>快速开始与构建说明</small></div><span data-icon="external"></span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Settings -->
+          <section class="sidebar-view" data-view-panel="settings">
+            <div class="setting-card">
+              <div class="setting-title"><span data-icon="code"></span>编辑器</div>
+              <div class="setting-row">
+                <label for="setting-font-size">字体大小</label>
+                <span class="setting-value" id="setting-font-size-value">14 px</span>
+              </div>
+              <input type="range" id="setting-font-size" min="12" max="20" step="1" value="14" />
+              <div class="setting-row setting-row-second">
+                <label for="setting-mem-format">内存显示格式</label>
+                <select id="setting-mem-format" class="select-sm">
+                  <option value="dec">十进制</option>
+                  <option value="hex">十六进制</option>
+                  <option value="char">ASCII 字符</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-card">
+              <div class="setting-title"><span data-icon="target"></span>调试器</div>
+              <div class="setting-row">
+                <label for="setting-step-limit">单次连续运行步数上限</label>
+              </div>
+              <select id="setting-step-limit" class="select-sm select-full">
+                <option value="500000">500,000 步</option>
+                <option value="2000000" selected>2,000,000 步</option>
+                <option value="10000000">10,000,000 步</option>
+              </select>
+              <p class="setting-note">用于防止死循环卡住界面。停止后可继续运行或单步继续。</p>
+            </div>
+            <div class="setting-card">
+              <div class="setting-title"><span data-icon="info"></span>关于</div>
+              <p class="setting-note">BF++ Studio 1.0.0<br/>BrainFuck++ 的离线 IDE、调试器与原生编译器。</p>
+              <button class="side-btn" id="btn-open-about"><span data-icon="heart"></span>关于 BF++ Studio</button>
+            </div>
+          </section>
+        </div>
+        <div class="sidebar-foot">
+          <div class="sidebar-foot-status"><span class="foot-led"></span><span id="sidebar-foot-text">本地模式 · 无需联网</span></div>
+          <span class="sidebar-foot-version">v1.0.0</span>
+        </div>
+      </aside>
+
+      <!-- ============================== MAIN ============================== -->
+      <main class="main">
+        <!-- Tabs -->
+        <div class="tabs-bar">
+          <div class="tabs" id="tabs" role="tablist"></div>
+          <button class="new-tab-btn" id="btn-new-tab" title="新建文件 (Ctrl+N)"><span data-icon="plus"></span></button>
+          <div class="tabs-fill"></div>
+          <div class="tabs-meta"><span class="tabs-meta-led"></span>本地工作区</div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="tool-group">
+            <button class="tool-btn btn-run" id="btn-run" title="运行: 从头执行程序 (F6)"><span data-icon="play"></span><span class="tool-label">运行</span><kbd>F6</kbd></button>
+            <button class="tool-btn btn-debug" id="btn-debug" title="调试: 在入口处暂停并检查内存 (F5)"><span data-icon="debug"></span><span class="tool-label">调试</span><kbd>F5</kbd></button>
+            <button class="tool-btn btn-debug" id="btn-continue" title="继续运行到下一个断点 (F5)" hidden><span data-icon="play"></span><span class="tool-label">继续</span><kbd>F5</kbd></button>
+            <button class="tool-btn btn-step" id="btn-step" title="单步执行一条指令 (F10)" disabled><span data-icon="step"></span><span class="tool-label">单步</span><kbd>F10</kbd></button>
+            <button class="tool-btn btn-stop" id="btn-stop" title="停止调试 (Shift+F5)" disabled><span data-icon="stop"></span><span class="tool-label">停止</span></button>
+          </div>
+          <div class="toolbar-sep"></div>
+          <button class="tool-btn btn-build" id="btn-build" title="编译为原生 Windows 可执行文件 (Ctrl+B)"><span data-icon="package"></span><span class="tool-label">编译为 EXE</span><span class="build-chip">NATIVE</span></button>
+          <div class="toolbar-fill"></div>
+          <div class="runtime-pill" id="runtime-pill" data-state="idle">
+            <span class="runtime-led"></span>
+            <span id="runtime-label">就绪</span>
+            <span class="runtime-target"><span data-icon="cpu"></span>x64 · Windows</span>
+          </div>
+        </div>
+
+        <!-- Workbench: editor + inspector -->
+        <div class="workbench">
+          <section class="editor-pane">
+            <div class="editor-meta-bar">
+              <div class="breadcrumbs" id="breadcrumbs"></div>
+              <div class="editor-meta-actions">
+                <button class="meta-btn" id="btn-toggle-bp" title="在当前行切换断点 (F9)"><span data-icon="target"></span>断点</button>
+                <button class="meta-btn" id="btn-quick-save" title="保存 (Ctrl+S)"><span data-icon="save"></span>保存</button>
+              </div>
+            </div>
+            <div id="editor" class="editor-host"></div>
+            <div class="editor-legend">
+              <div class="legend-items">
+                <span><i class="legend-swatch sw-arith">+ -</i>算术</span>
+                <span><i class="legend-swatch sw-move">&lt; &gt;</i>指针</span>
+                <span><i class="legend-swatch sw-loop">[ ]</i>循环</span>
+                <span><i class="legend-swatch sw-io">. ,</i>输入输出</span>
+                <span><i class="legend-swatch sw-comment">#</i>注释</span>
+              </div>
+              <span class="legend-hint"><span data-icon="target"></span>点击行号设置断点</span>
+            </div>
+          </section>
+
+          <div class="splitter" id="splitter" title="拖动调整检查器宽度"></div>
+
+          <aside class="inspector" id="inspector">
+            <div class="inspector-head">
+              <div class="inspector-title">
+                <div class="inspector-icon"><span data-icon="cpu"></span></div>
+                <div><h2>内存检查器</h2><span>LIVE MEMORY INSPECTOR</span></div>
+              </div>
+              <div class="inspector-badge" id="inspector-badge" data-state="idle"><span class="badge-dot" id="inspector-badge-dot" data-state="idle"></span><span id="inspector-badge-text">空闲</span></div>
+            </div>
+            <div class="inspector-scroll">
+              <!-- Scalar hero -->
+              <div class="scalar-card">
+                <div class="scalar-card-glow"></div>
+                <div class="scalar-topline">
+                  <span class="scalar-label"><span class="scalar-live-dot"></span>指针标量 <em>SCALAR</em></span>
+                  <span class="scalar-status" id="ptr-status">等待载入程序</span>
+                </div>
+                <div class="scalar-main">
+                  <div class="scalar-ring" id="scalar-ring">
+                    <div class="scalar-ring-inner">
+                      <span class="scalar-ring-caption">VALUE</span>
+                      <span class="scalar-value" id="scalar-value">--</span>
+                      <span class="scalar-ring-unit">uint8</span>
+                    </div>
+                  </div>
+                  <div class="scalar-detail">
+                    <div class="scalar-index-row">
+                      <span class="scalar-index-label">当前指针</span>
+                      <span class="scalar-index" id="ptr-index">—</span>
+                    </div>
+                    <div class="scalar-data-row"><span class="scalar-data-key">HEX</span><span class="scalar-data-val" id="scalar-hex">0x--</span></div>
+                    <div class="scalar-data-row"><span class="scalar-data-key">BIN</span><span class="scalar-data-val" id="scalar-bin">--------</span></div>
+                    <div class="scalar-data-row"><span class="scalar-data-key">CHAR</span><span class="scalar-data-val scalar-char" id="scalar-char">—</span></div>
+                  </div>
+                </div>
+                <div class="pointer-track">
+                  <div class="pointer-track-rail"><div class="pointer-track-marker" id="pointer-track-marker" hidden></div></div>
+                  <div class="pointer-track-ends"><span>cell 0</span><span id="scalar-pointer-line">运行或调试程序后，这里会实时显示指针所指单元的标量值。</span></div>
+                </div>
+              </div>
+
+              <!-- Memory grid -->
+              <div class="inspector-section">
+                <div class="inspector-section-head">
+                  <div class="section-title"><span data-icon="layers"></span><h3>内存视图</h3><span class="mem-range" id="mem-range">— / — 格</span></div>
+                  <div class="mem-tools">
+                    <div class="segmented" role="group" aria-label="内存显示格式">
+                      <button data-mem-format="dec" class="is-active" title="十进制">DEC</button>
+                      <button data-mem-format="hex" title="十六进制">HEX</button>
+                      <button data-mem-format="char" title="ASCII 字符">ASCII</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="memory-grid" id="memory-grid"></div>
+                <div class="mem-pager">
+                  <button class="pager-btn" id="mem-prev" title="上一页" disabled><span data-icon="chevronLeft"></span></button>
+                  <button class="mem-follow is-active" id="mem-follow">跟随指针</button>
+                  <button class="pager-btn" id="mem-next" title="下一页" disabled><span data-icon="chevronRight"></span></button>
+                </div>
+              </div>
+
+              <!-- Call stack -->
+              <div class="inspector-section">
+                <div class="inspector-section-head">
+                  <div class="section-title"><span data-icon="layers"></span><h3>调用栈</h3></div>
+                  <span class="section-tag">CALL STACK</span>
+                </div>
+                <div class="call-stack" id="call-stack"></div>
+              </div>
+
+              <!-- Stats -->
+              <div class="inspector-section inspector-section-last">
+                <div class="inspector-section-head">
+                  <div class="section-title"><span data-icon="zap"></span><h3>运行统计</h3></div>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-tile"><span class="stat-label">已执行指令</span><span class="stat-value" id="stat-steps">0</span></div>
+                  <div class="stat-tile"><span class="stat-label">输出字节</span><span class="stat-value" id="stat-output">0</span></div>
+                  <div class="stat-tile"><span class="stat-label">调用深度</span><span class="stat-value stat-value-sm" id="stat-depth">—</span></div>
+                  <div class="stat-tile"><span class="stat-label">内存单元</span><span class="stat-value stat-value-sm" id="stat-cells">—</span></div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Console -->
+        <section class="console-panel" id="console-panel">
+          <div class="console-head">
+            <div class="console-tabs" role="tablist">
+              <button class="console-tab is-active" data-console-tab="terminal"><span data-icon="terminal"></span>终端<span class="console-tab-dot"></span></button>
+              <button class="console-tab" data-console-tab="problems"><span data-icon="warning"></span>问题<span class="console-badge" id="problems-count">0</span></button>
+              <button class="console-tab" data-console-tab="build"><span data-icon="hammer"></span>构建输出<span class="console-badge console-badge-build" id="build-count" hidden>0</span></button>
+            </div>
+            <div class="console-actions">
+              <button class="console-action" id="btn-clear-console" title="清空当前面板"><span data-icon="trash"></span></button>
+              <span class="console-actions-sep"></span>
+              <button class="console-action" id="btn-toggle-console" title="折叠 / 展开面板"><span data-icon="chevronDown"></span></button>
+            </div>
+          </div>
+          <div class="console-body">
+            <!-- Terminal -->
+            <div class="console-view is-active" data-console-panel="terminal">
+              <div class="terminal-output" id="terminal-output" role="log" aria-live="polite"></div>
+              <div class="input-row" id="input-row">
+                <span class="input-prompt"><span class="prompt-chevron">›</span> stdin</span>
+                <input type="text" id="input-field" class="input-field" placeholder="运行到 , 指令时，可在这里输入并发送…" autocomplete="off" spellcheck="false" disabled />
+                <button class="input-btn input-send" id="btn-send" disabled><span data-icon="send"></span>发送</button>
+                <button class="input-btn input-eof" id="btn-eof" title="向程序发送 EOF（输入结束）" disabled><span data-icon="eof"></span>EOF</button>
+              </div>
+            </div>
+            <!-- Problems -->
+            <div class="console-view" data-console-panel="problems">
+              <div class="problems-list" id="problems-list"></div>
+            </div>
+            <!-- Build -->
+            <div class="console-view" data-console-panel="build">
+              <div class="build-log" id="build-log"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============================== STATUS BAR ============================== -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-state" id="status-state" data-state="idle"><span class="status-led"></span><span id="status-state-text">就绪</span></span>
+        <span class="status-sep"></span>
+        <span class="status-item"><span data-icon="cpu"></span><span id="status-cells">尚未载入程序</span></span>
+        <span class="status-item"><span data-icon="layers"></span><span id="status-functions">0 个函数</span></span>
+        <button class="status-problem" id="status-problem" hidden><span data-icon="warning"></span><span id="status-problem-text"></span></button>
+      </div>
+      <div class="status-right">
+        <span class="status-item status-tip"><span data-icon="keyboard"></span>F5 调试 · F6 运行 · F10 单步</span>
+        <span class="status-sep"></span>
+        <button class="status-item status-cursor" id="status-cursor" title="跳转行 / 列"><span>行 <b id="status-line">1</b></span><span>列 <b id="status-col">1</b></span></button>
+        <span class="status-sep"></span>
+        <span class="status-item">UTF-8</span>
+        <span class="status-lang">BF++</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================== TUTORIAL MODAL ============================== -->
+  <div class="modal-backdrop" id="tutorial-modal" hidden>
+    <div class="tutorial-dialog" role="dialog" aria-modal="true" aria-label="BrainFuck++ 教程">
+      <div class="tutorial-topbar">
+        <div class="tutorial-title">
+          <div class="tutorial-mark"><span data-icon="book"></span></div>
+          <div>
+            <div class="tutorial-eyebrow" id="tutorial-modal-eyebrow">DOCUMENTATION</div>
+            <h2 id="tutorial-modal-title">BrainFuck++ 教程</h2>
+          </div>
+          <span class="tutorial-version">v1.0.0</span>
+        </div>
+        <div class="tutorial-top-actions">
+          <span class="tutorial-readtime"><span data-icon="clock"></span>约 12 分钟</span>
+          <button class="modal-close" id="btn-close-tutorial" aria-label="关闭教程"><span data-icon="x"></span></button>
+        </div>
+      </div>
+      <div class="tutorial-layout">
+        <nav class="tutorial-toc" id="tutorial-toc" aria-label="教程目录"></nav>
+        <article class="tutorial-content" id="tutorial-content"></article>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== ABOUT MODAL ============================== -->
+  <div class="modal-backdrop" id="about-modal" hidden>
+    <div class="about-dialog" role="dialog" aria-modal="true" aria-label="关于 BF++ Studio">
+      <div class="about-glow"></div>
+      <button class="modal-close about-close" id="btn-close-about" aria-label="关闭"><span data-icon="x"></span></button>
+      <div class="about-mark">
+        <svg viewBox="0 0 32 32" width="36" height="36" fill="none">
+          <path d="M7 9l5 7-5 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 10h5M19.5 7.5v5M25 17h3M26.5 15.5v3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>BF++ Studio</h2>
+      <p class="about-tagline">为 BrainFuck++ 打造的现代 IDE</p>
+      <div class="about-version">VERSION 1.0.0 <span>·</span> ELECTRON</div>
+      <p class="about-desc">纯离线运行。内置语法高亮编辑器、可视化内存调试器、原生 Windows EXE 编译器与完整中文教程。所有代码都在你的电脑上。</p>
+      <div class="about-features">
+        <div><span data-icon="cpu"></span>内存可视化</div>
+        <div><span data-icon="package"></span>原生 EXE</div>
+        <div><span data-icon="book"></span>中文教程</div>
+        <div><span data-icon="shield"></span>本地离线</div>
+      </div>
+      <button class="about-btn" id="btn-about-close-2">开始编码</button>
+    </div>
+  </div>
+
+  <!-- ============================== BUILD SUCCESS MODAL ============================== -->
+  <div class="modal-backdrop" id="build-modal" hidden>
+    <div class="build-dialog" role="dialog" aria-modal="true" aria-label="构建成功">
+      <button class="modal-close build-close" id="btn-close-build" aria-label="关闭"><span data-icon="x"></span></button>
+      <div class="build-success-icon"><span data-icon="checkCircle"></span></div>
+      <div class="build-kicker">BUILD SUCCEEDED</div>
+      <h2>原生可执行文件已生成</h2>
+      <p class="build-sub">程序已编译并封装为独立的 Windows x64 可执行文件，无需安装任何运行环境。</p>
+      <div class="build-file-card">
+        <div class="build-file-icon"><span data-icon="package"></span></div>
+        <div class="build-file-info">
+          <div class="build-file-name" id="build-result-name">program.exe</div>
+          <div class="build-file-path" id="build-result-path">C:\</div>
+        </div>
+        <span class="build-file-badge">.EXE</span>
+      </div>
+      <div class="build-stats">
+        <div><span>文件大小</span><strong id="build-result-size">—</strong></div>
+        <div><span>内存单元</span><strong id="build-result-cells">—</strong></div>
+        <div><span>函数数量</span><strong id="build-result-functions">—</strong></div>
+        <div><span>编译耗时</span><strong id="build-result-time">—</strong></div>
+      </div>
+      <div class="build-actions">
+        <button class="build-btn build-btn-ghost" id="btn-build-reveal"><span data-icon="folderOpen"></span>打开所在文件夹</button>
+        <button class="build-btn build-btn-primary" id="btn-build-again"><span data-icon="refresh"></span>再构建一次</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ============================== SCRIPTS ============================== -->
+  <script src="../core/bfpp-core.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
