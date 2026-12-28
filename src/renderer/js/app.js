@@ -9,12 +9,14 @@
   const { InspectorUI } = window.BFPP_Inspector;
   const { renderMarkdown } = window.BFPP_Markdown;
   const I = window.BFPP_Icons;
+  const I18N = window.BFPP_I18N;
+  const tr = (zh, en) => I18N.pick(zh, en);
   const esc = window.BFPP_Highlight.escapeHtml;
   const $ = (id) => document.getElementById(id);
 
   const CHUNK_STEPS = 25000;
   const SETTINGS_KEY = 'bfpp-studio-settings-v1';
-  const DEFAULT_SETTINGS = { fontSize: 14, memFormat: 'dec', stepLimit: 2000000 };
+  const DEFAULT_SETTINGS = { fontSize: 14, memFormat: 'dec', stepLimit: 2000000, language: I18N.lang };
   const SIDEBAR_META = {
     files: { eyebrow: 'EXPLORER', title: '资源管理器' },
     examples: { eyebrow: 'GALLERY', title: '示例项目' },
@@ -70,7 +72,7 @@
     sidebarView: 'files',
     consoleTab: 'terminal',
     activeModal: null,
-    docs: { 'tutorial.md': null, 'README.md': null },
+    docs: { 'tutorial.md': null, 'tutorial.en.md': null, 'README.md': null, 'README.en.md': null },
     docName: 'tutorial.md',
     docSections: [],
     buildLog: [],
@@ -89,7 +91,7 @@
     return {
       id: ++tabSeq,
       path: data.path || null,
-      name: data.name || '未命名.bfpp',
+      name: data.name || tr('未命名.bfpp', 'Untitled.bfpp'),
       content: data.content == null ? '' : String(data.content),
       savedContent: data.content == null ? '' : String(data.content),
       dirty: false,
@@ -104,9 +106,20 @@
   function uniqueUntitledName() {
     const names = new Set(state.tabs.map((t) => t.name));
     let n = 1;
-    let name = '未命名.bfpp';
-    while (names.has(name)) { n++; name = '未命名-' + n + '.bfpp'; }
+    const stem = tr('未命名', 'Untitled');
+    let name = stem + '.bfpp';
+    while (names.has(name)) { n++; name = stem + '-' + n + '.bfpp'; }
     return name;
+  }
+
+  function isReadmeName(name) { return /^README(?:\.en)?\.md$/i.test(String(name || '')); }
+  function docFileName(kind) { return kind === 'readme' ? tr('README.md', 'README.en.md') : tr('tutorial.md', 'tutorial.en.md'); }
+  function localizedDocPath(kind) {
+    const file = docFileName(kind);
+    return kind === 'readme' ? file : 'docs/' + file;
+  }
+  function displayName(name) {
+    return name && I18N.lang === 'en' ? I18N.t(String(name)) : name;
   }
 
   function normPath(p) {
@@ -165,9 +178,12 @@
         if (saved && ['dec', 'hex', 'char'].includes(saved.memFormat)) state.settings.memFormat = saved.memFormat;
         if (saved && Number.isFinite(saved.stepLimit)) state.settings.stepLimit = saved.stepLimit;
         if (saved && Number.isFinite(saved.inspectorWidth)) state.settings.inspectorWidth = Math.max(300, Math.min(520, saved.inspectorWidth));
+        if (saved && I18N.supported.includes(saved.language)) state.settings.language = saved.language;
       }
     } catch (_) { /* use defaults */ }
+    I18N.setLanguage(state.settings.language);
     applySettings(false);
+    syncLanguageChrome();
   }
 
   function saveSettings() {
@@ -198,6 +214,13 @@
         sl.value = String(s.stepLimit);
       }
     }
+    const langSelect = $('setting-language');
+    if (langSelect) langSelect.value = I18N.lang;
+    document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
+      const on = btn.dataset.lang === I18N.lang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
   }
 
   // ====================================================================== tabs & title
@@ -205,12 +228,12 @@
     const tabsEl = $('tabs');
     tabsEl.innerHTML = state.tabs.map((tab) => {
       const active = tab.id === state.activeId;
-      const title = tab.path || (tab.isExample ? '示例项目 / ' + tab.name : tab.name);
+      const title = tab.path || (tab.isExample ? tr('示例项目 / ', 'Examples / ') + displayName(tab.name) : displayName(tab.name));
       return '<div class="tab' + (active ? ' is-active' : '') + '" role="tab" aria-selected="' + active + '" tabindex="' + (active ? '0' : '-1') + '" data-tab-id="' + tab.id + '" title="' + esc(title) + '">' +
         '<span class="tab-icon">' + I.html('fileCode', 13) + '</span>' +
-        '<span class="tab-name">' + esc(tab.name) + '</span>' +
-        (tab.dirty ? '<span class="tab-dirty" title="未保存"></span>' : '') +
-        '<button class="tab-close" data-close-tab="' + tab.id + '" title="关闭标签页" aria-label="关闭 ' + esc(tab.name) + '">' + I.html('x', 11) + '</button>' +
+        '<span class="tab-name">' + esc(displayName(tab.name)) + '</span>' +
+        (tab.dirty ? '<span class="tab-dirty" title="' + esc(tr('未保存', 'Unsaved')) + '"></span>' : '') +
+        '<button class="tab-close" data-close-tab="' + tab.id + '" title="' + esc(tr('关闭标签页', 'Close tab')) + '" aria-label="' + esc(tr('关闭 ', 'Close ') + displayName(tab.name)) + '">' + I.html('x', 11) + '</button>' +
         '</div>';
     }).join('');
     const activeEl = tabsEl.querySelector('.tab.is-active');
@@ -219,11 +242,12 @@
 
   function updateTitleBar() {
     const tab = activeTab();
-    $('titlebar-file').textContent = tab ? tab.name : 'BF++ Studio';
+    const shownName = tab ? displayName(tab.name) : '';
+    $('titlebar-file').textContent = tab ? shownName : 'BF++ Studio';
     $('titlebar-dirty').hidden = !(tab && tab.dirty);
-    document.title = 'BF++ Studio' + (tab ? ' — ' + tab.name : '');
+    document.title = 'BF++ Studio' + (tab ? ' — ' + shownName : '');
     const anyDirty = state.tabs.some((t) => t.dirty);
-    if (api && api.app) api.app.setDirty({ dirty: anyDirty, title: tab ? tab.name : '未命名.bfpp' });
+    if (api && api.app) api.app.setDirty({ dirty: anyDirty, title: tab ? shownName : tr('未命名.bfpp', 'Untitled.bfpp') });
     updateBreadcrumbs();
   }
 
@@ -231,14 +255,14 @@
     const tab = activeTab();
     const el = $('breadcrumbs');
     if (!tab) { el.innerHTML = ''; return; }
-    let lead = '草稿';
-    if (tab.path && state.workspace.root && normPath(tab.path).startsWith(normPath(state.workspace.root) + '/')) lead = state.workspace.name || '工作区';
-    else if (tab.path) lead = '本地文件';
-    else if (tab.isExample) lead = '示例项目';
+    let lead = tr('草稿', 'Draft');
+    if (tab.path && state.workspace.root && normPath(tab.path).startsWith(normPath(state.workspace.root) + '/')) lead = state.workspace.name || tr('工作区', 'Workspace');
+    else if (tab.path) lead = tr('本地文件', 'Local file');
+    else if (tab.isExample) lead = tr('示例项目', 'Examples');
     el.innerHTML = '<span class="crumb">' + I.html(tab.path ? 'folder' : tab.isExample ? 'sparkles' : 'filePlus', 12) + esc(lead) + '</span>' +
-      '<span class="crumb-sep">›</span><span class="crumb crumb-current">' + I.html('fileCode', 12) + esc(tab.name) + '</span>' +
+      '<span class="crumb-sep">›</span><span class="crumb crumb-current">' + I.html('fileCode', 12) + esc(displayName(tab.name)) + '</span>' +
       (tab.isExample ? '<span class="crumb-badge">EXAMPLE</span>' : '') +
-      (tab.dirty ? '<span class="crumb-badge" style="color:#fbbf24;border-color:rgba(251,191,36,.22);background:rgba(251,191,36,.09)">未保存</span>' : '');
+      (tab.dirty ? '<span class="crumb-badge" style="color:#fbbf24;border-color:rgba(251,191,36,.22);background:rgba(251,191,36,.09)">' + esc(tr('未保存', 'Unsaved')) + '</span>' : '');
   }
 
   function updateTitleAndTabs() {
@@ -426,12 +450,13 @@
       el.innerHTML = '<div class="empty-hint">示例暂时不可用</div>';
       return;
     }
-    el.innerHTML = state.examples.slice(0, 5).map((item) =>
-      '<button class="quick-example" data-example-id="' + esc(item.id) + '" title="打开示例：' + esc(item.title) + '">' +
-      '<span class="quick-example-icon" data-accent="' + esc(item.accent || 'violet') + '">' + I.html(item.icon || 'fileCode', 14) + '</span>' +
-      '<span class="quick-example-body"><span class="quick-example-title">' + esc(item.title) + '</span><span class="quick-example-sub">' + esc(item.subtitle || '') + '</span></span>' +
-      '<span class="quick-example-arrow">' + I.html('arrowRight', 13) + '</span></button>'
-    ).join('');
+    el.innerHTML = state.examples.slice(0, 5).map((raw) => {
+      const item = I18N.localizeExample(raw);
+      return '<button class="quick-example" data-example-id="' + esc(item.id) + '" title="' + esc(tr('打开示例：', 'Open example: ')) + esc(item.title) + '">' +
+        '<span class="quick-example-icon" data-accent="' + esc(item.accent || 'violet') + '">' + I.html(item.icon || 'fileCode', 14) + '</span>' +
+        '<span class="quick-example-body"><span class="quick-example-title">' + esc(item.title) + '</span><span class="quick-example-sub">' + esc(item.subtitle || '') + '</span></span>' +
+        '<span class="quick-example-arrow">' + I.html('arrowRight', 13) + '</span></button>';
+    }).join('');
   }
 
   function renderExampleGallery() {
@@ -442,20 +467,23 @@
       if (quickEl) quickEl.innerHTML = '<div class="empty-hint">示例暂时不可用</div>';
       return;
     }
-    el.innerHTML = state.examples.map((item) =>
-      '<button class="example-card" data-example-id="' + esc(item.id) + '" title="打开示例：' + esc(item.title) + '">' +
-      '<div class="example-card-top"><span class="example-card-icon" data-accent="' + esc(item.accent || 'violet') + '" style="background:rgba(148,163,216,.08)">' + I.html(item.icon || 'fileCode', 15) + '</span>' +
-      '<span class="example-card-title">' + esc(item.title) + '</span><span class="example-card-arrow">' + I.html('arrowUpRight', 13) + '</span></div>' +
-      '<div class="example-card-desc">' + esc(item.description || '') + '</div>' +
-      '<div class="example-card-tags"><span class="example-tag" data-difficulty="' + esc(item.difficulty || '入门') + '">' + esc(item.difficulty || '入门') + '</span>' +
-      (item.tags || []).map((tag) => '<span class="example-tag">' + esc(tag) + '</span>').join('') + '</div></button>'
-    ).join('');
+    el.innerHTML = state.examples.map((raw) => {
+      const item = I18N.localizeExample(raw);
+      const difficulty = item.difficulty || tr('入门', 'Beginner');
+      return '<button class="example-card" data-example-id="' + esc(item.id) + '" title="' + esc(tr('打开示例：', 'Open example: ')) + esc(item.title) + '">' +
+        '<div class="example-card-top"><span class="example-card-icon" data-accent="' + esc(item.accent || 'violet') + '" style="background:rgba(148,163,216,.08)">' + I.html(item.icon || 'fileCode', 15) + '</span>' +
+        '<span class="example-card-title">' + esc(item.title) + '</span><span class="example-card-arrow">' + I.html('arrowUpRight', 13) + '</span></div>' +
+        '<div class="example-card-desc">' + esc(item.description || '') + '</div>' +
+        '<div class="example-card-tags"><span class="example-tag" data-difficulty="' + esc(difficulty) + '">' + esc(difficulty) + '</span>' +
+        (item.tags || []).map((tag) => '<span class="example-tag">' + esc(tag) + '</span>').join('') + '</div></button>';
+    }).join('');
   }
 
   function openExample(id, opts) {
     opts = opts || {};
-    const item = state.examples.find((e) => e.id === id);
-    if (!item) { toast('找不到这个示例', 'error'); return; }
+    const raw = state.examples.find((e) => e.id === id);
+    if (!raw) { toast('找不到这个示例', 'error'); return; }
+    const item = I18N.localizeExample(raw);
     const existing = state.tabs.find((t) => t.exampleId === id);
     if (existing) { activateTab(existing.id, { focus: true }); return; }
     const tab = makeTab({ name: item.file || item.id + '.bfpp', content: item.source, exampleId: item.id, isExample: true });
@@ -635,12 +663,12 @@
       try {
         choice = await api.files.confirm({
           type: 'warning',
-          buttons: ['取消', '不保存并关闭'],
+          buttons: [tr('取消', 'Cancel'), tr('不保存并关闭', "Don't Save & Close")],
           defaultId: 0,
           cancelId: 0,
-          title: '关闭标签页',
-          message: '“' + tab.name + '”有尚未保存的更改',
-          detail: '关闭这个标签页将丢失尚未保存的修改。'
+          title: tr('关闭标签页', 'Close tab'),
+          message: tr('“', '"') + displayName(tab.name) + tr('”有尚未保存的更改', '" has unsaved changes'),
+          detail: tr('关闭这个标签页将丢失尚未保存的修改。', 'Closing this tab will discard the unsaved changes.')
         });
       } catch (_) { choice = 0; }
       if (choice !== 1) return;
@@ -650,7 +678,7 @@
     state.tabs.splice(idx, 1);
     if (state.tabs.length === 0) {
       state.activeId = null;
-      const fresh = makeTab({ name: '未命名.bfpp', content: '' });
+      const fresh = makeTab({ name: tr('未命名.bfpp', 'Untitled.bfpp'), content: '' });
       state.tabs.push(fresh);
       activateTab(fresh.id, { focus: true });
       return;
@@ -1209,8 +1237,16 @@
 
   // ====================================================================== documentation / modals
   function heroTutorial() {
+    if (I18N.lang === 'en') {
+      return '<div class="doc-hero">' +
+        '<div class="doc-hero-kicker">' + I.html('sparkles', 12) + '<span>OFFICIAL GUIDE · V1.1</span></div>' +
+        '<h1 class="doc-hero-title">The BrainFuck++ Language</h1>' +
+        '<p class="doc-hero-lead">Start with N <code>+</code> signs and build, debug, and compile your first BrainFuck++ program. This guide covers the memory model, functions, the eight instructions, the debugger, and native EXE builds.</p>' +
+        '<div class="doc-hero-badges"><span class="doc-hero-badge">' + I.html('zap', 11) + 'Start from zero</span><span class="doc-hero-badge">' + I.html('code', 11) + 'Native BF++ syntax</span><span class="doc-hero-badge">' + I.html('cpu', 11) + 'Visual debugging</span><span class="doc-hero-badge">' + I.html('package', 11) + '18 KB standalone EXE</span></div>' +
+        '</div>';
+    }
     return '<div class="doc-hero">' +
-      '<div class="doc-hero-kicker">' + I.html('sparkles', 12) + '<span>OFFICIAL GUIDE · V1.0</span></div>' +
+      '<div class="doc-hero-kicker">' + I.html('sparkles', 12) + '<span>OFFICIAL GUIDE · V1.1</span></div>' +
       '<h1 class="doc-hero-title">BrainFuck++ 语言教程</h1>' +
       '<p class="doc-hero-lead">从 N 个 <code>+</code> 开始，亲手构建、调试并编译你的第一个 BrainFuck++ 程序。这份指南覆盖内存模型、函数、八种指令、调试器与原生 EXE 构建。</p>' +
       '<div class="doc-hero-badges"><span class="doc-hero-badge">' + I.html('zap', 11) + '从零开始</span><span class="doc-hero-badge">' + I.html('code', 11) + 'BF++ 原生语法</span><span class="doc-hero-badge">' + I.html('cpu', 11) + '可视化调试</span><span class="doc-hero-badge">' + I.html('package', 11) + '18 KB 独立 EXE</span></div>' +
@@ -1218,10 +1254,18 @@
   }
 
   function heroReadme() {
+    if (I18N.lang === 'en') {
+      return '<div class="doc-hero">' +
+        '<div class="doc-hero-kicker">' + I.html('book', 12) + '<span>PROJECT README · OPEN SOURCE</span></div>' +
+        '<h1 class="doc-hero-title">BrainFuck++ Studio</h1>' +
+        '<p class="doc-hero-lead">A modern IDE for the BrainFuck++ language: a syntax-highlighted editor, a pausable step debugger with memory visualization, a native Windows EXE compiler, and a complete bilingual guide.</p>' +
+        '<div class="doc-hero-badges"><span class="doc-hero-badge">' + I.html('palette', 11) + 'Thoughtfully designed UI</span><span class="doc-hero-badge">' + I.html('cpu', 11) + 'Memory visualization</span><span class="doc-hero-badge">' + I.html('package', 11) + 'Native EXE compiler</span><span class="doc-hero-badge">' + I.html('shield', 11) + 'Fully offline</span></div>' +
+        '</div>';
+    }
     return '<div class="doc-hero">' +
       '<div class="doc-hero-kicker">' + I.html('book', 12) + '<span>PROJECT README · OPEN SOURCE</span></div>' +
       '<h1 class="doc-hero-title">BrainFuck++ Studio</h1>' +
-      '<p class="doc-hero-lead">一个为 BrainFuck++ 语言打造的现代 IDE：语法高亮编辑器、可暂停与单步的内存可视化调试器、原生 Windows EXE 编译器，以及完整的中文教程。</p>' +
+      '<p class="doc-hero-lead">一个为 BrainFuck++ 语言打造的现代 IDE：语法高亮编辑器、可暂停与单步的内存可视化调试器、原生 Windows EXE 编译器，以及完整的中英文教程。</p>' +
       '<div class="doc-hero-badges"><span class="doc-hero-badge">' + I.html('palette', 11) + '精心设计的界面</span><span class="doc-hero-badge">' + I.html('cpu', 11) + '内存可视化</span><span class="doc-hero-badge">' + I.html('package', 11) + '原生 EXE 编译器</span><span class="doc-hero-badge">' + I.html('shield', 11) + '完全离线</span></div>' +
       '</div>';
   }
@@ -1231,20 +1275,21 @@
     const body = first >= 0 ? md.slice(first) : md;
     const rendered = renderMarkdown(body);
     state.docSections = rendered.sections;
-    const hero = name === 'README.md' ? heroReadme() : heroTutorial();
-    const nextLabel = name === 'README.md' ? '回到语言教程' : '打开 Hello World 示例';
-    const nextAction = name === 'README.md' ? 'open-tutorial' : 'open-example';
-    const nextLeft = name === 'README.md' ? '继续阅读 · 掌握 BrainFuck++ 语法' : '下一步 · 亲手运行你的第一个程序';
+    const readme = isReadmeName(name);
+    const hero = readme ? heroReadme() : heroTutorial();
+    const nextLabel = readme ? tr('回到语言教程', 'Back to the Language Tutorial') : tr('打开 Hello World 示例', 'Open the Hello World example');
+    const nextAction = readme ? 'open-tutorial' : 'open-example';
+    const nextLeft = readme ? tr('继续阅读 · 掌握 BrainFuck++ 语法', 'Keep reading · Master BrainFuck++ syntax') : tr('下一步 · 亲手运行你的第一个程序', 'Next · Run your first program');
     $('tutorial-content').innerHTML = hero + rendered.html +
       '<div class="doc-next"><span>' + nextLeft + '</span><button data-doc-action="' + nextAction + '">' + nextLabel + I.html('arrowRight', 13) + '</button></div>';
-    $('tutorial-toc').innerHTML = '<div class="toc-label">目录 · CONTENTS</div>' +
+    $('tutorial-toc').innerHTML = '<div class="toc-label">' + esc(tr('目录 · CONTENTS', 'CONTENTS')) + '</div>' +
       rendered.sections.map((sec) => {
         // The document supplies its own chapter number ("1. ..."); the TOC
         // already renders a styled number badge, so avoid printing it twice.
         const tocTitle = String(sec.title).replace(/^\d+(?:\.\d+)*[.、)]?\s+/, '');
         return '<button class="toc-item" data-toc-id="' + esc(sec.id) + '"><span class="toc-no">' + pad2(sec.index + 1) + '</span><span>' + esc(tocTitle) + '</span></button>';
       }).join('') +
-      '<div class="toc-tip"><div class="toc-tip-title">' + I.html('star', 12) + '小提示</div><p>教程与 IDE 完全离线。按 F6 运行示例，按 F5 进入调试器，点击行号即可设置断点。</p></div>';
+      '<div class="toc-tip"><div class="toc-tip-title">' + I.html('star', 12) + esc(tr('小提示', 'Quick tip')) + '</div><p>' + esc(tr('教程与 IDE 完全离线。按 F6 运行示例，按 F5 进入调试器，点击行号即可设置断点。', 'The tutorial and IDE work fully offline. Press F6 to run, F5 to debug, and click a line number to set a breakpoint.')) + '</p></div>';
     $('tutorial-content').scrollTop = 0;
     setActiveToc(rendered.sections.length ? rendered.sections[0].id : null);
   }
@@ -1263,23 +1308,25 @@
   }
 
   async function openDocModal(name, sectionIndex) {
+    name = isReadmeName(name) ? docFileName('readme') : docFileName('tutorial');
+    const readme = isReadmeName(name);
     const modal = $('tutorial-modal');
     modal.hidden = false;
     state.activeModal = 'tutorial';
     state.docName = name;
-    $('tutorial-modal-title').textContent = name === 'README.md' ? '项目 README' : 'BrainFuck++ 教程';
-    $('tutorial-modal-eyebrow').textContent = name === 'README.md' ? 'PROJECT DOCUMENTATION' : 'DOCUMENTATION';
+    $('tutorial-modal-title').textContent = readme ? tr('项目 README', 'Project README') : tr('BrainFuck++ 教程', 'BrainFuck++ Tutorial');
+    $('tutorial-modal-eyebrow').textContent = readme ? 'PROJECT DOCUMENTATION' : 'DOCUMENTATION';
     const req = ++docRequestId;
     if (!state.docs[name]) {
-      $('tutorial-content').innerHTML = '<div class="doc-loading">正在加载文档…</div>';
+      $('tutorial-content').innerHTML = '<div class="doc-loading">' + esc(tr('正在加载文档…', 'Loading document…')) + '</div>';
       $('tutorial-toc').innerHTML = '';
       try {
         const res = await api.docs.read(name);
-        if (!res || !res.ok) throw new Error((res && res.error) || '读取失败');
+        if (!res || !res.ok) throw new Error((res && res.error) || tr('读取失败', 'Read failed'));
         state.docs[name] = res.content;
       } catch (err) {
         if (req === docRequestId) {
-          $('tutorial-content').innerHTML = '<div class="problems-empty"><strong style="color:#fda4af">' + I.html('warning', 14) + '无法加载文档</strong><span>' + esc(err.message || String(err)) + '</span></div>';
+          $('tutorial-content').innerHTML = '<div class="problems-empty"><strong style="color:#fda4af">' + I.html('warning', 14) + esc(tr('无法加载文档', 'Unable to load the document')) + '</strong><span>' + esc(err.message || String(err)) + '</span></div>';
         }
         return;
       }
@@ -1301,6 +1348,81 @@
   function openAbout() {
     $('about-modal').hidden = false;
     state.activeModal = 'about';
+  }
+
+  // ====================================================================== language
+  function syncLanguageChrome() {
+    const langSelect = $('setting-language');
+    if (langSelect) langSelect.value = I18N.lang;
+    document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
+      const on = btn.dataset.lang === I18N.lang;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+    const docPath = $('doc-path-tutorial');
+    if (docPath) docPath.textContent = localizedDocPath('tutorial');
+  }
+
+  function refreshForLanguage(modalKind, sectionIndex) {
+    const active = activeTab();
+    const cursor = active && editor ? editor.getCursor() : null;
+    let activeExampleChanged = false;
+
+    // Keep pristine example tabs in sync with the newly selected language.
+    state.tabs.forEach((tab) => {
+      if (!tab.isExample || tab.dirty) return;
+      const raw = state.examples.find((e) => e.id === tab.exampleId);
+      if (!raw) return;
+      const item = I18N.localizeExample(raw);
+      const nextName = item.file || tab.exampleId + '.bfpp';
+      const nextSource = item.source == null ? '' : String(item.source);
+      if (tab.name === nextName && tab.content === nextSource) return;
+      tab.name = nextName;
+      tab.content = nextSource;
+      tab.savedContent = nextSource;
+      tab.cursor = { line: 1, column: 1 };
+      if (active && tab.id === active.id) activeExampleChanged = true;
+    });
+
+    if (activeExampleChanged && active) {
+      state.activeId = null;
+      activateTab(active.id, { focus: false });
+      if (cursor && editor) {
+        try { editor.revealLine(cursor.line, cursor.column); } catch (_) { /* ignore */ }
+      }
+    }
+
+    syncLanguageChrome();
+    renderQuickExamples();
+    renderExampleGallery();
+    renderWorkspaceTree();
+    renderTabs();
+    updateTitleBar();
+    updateBreakpointButton();
+    if (state.consoleTab === 'problems') renderProblems();
+    if (state.activeModal === 'build' && state.lastBuild) showBuildModal(state.lastBuild);
+    if (state.activeModal === 'tutorial' && modalKind) {
+      const name = docFileName(modalKind);
+      openDocModal(name, Math.max(0, Number(sectionIndex) || 0));
+    }
+    if (api && api.app && api.app.setLanguage) api.app.setLanguage(I18N.lang).catch(() => {});
+  }
+
+  function switchLanguage(next) {
+    if (!I18N.supported.includes(next) || next === I18N.lang) return;
+    let modalKind = null;
+    let sectionIndex = 0;
+    if (state.activeModal === 'tutorial') {
+      modalKind = isReadmeName(state.docName) ? 'readme' : 'tutorial';
+      const activeToc = document.querySelector('#tutorial-toc .toc-item.is-active');
+      const idx = activeToc ? state.docSections.findIndex((sec) => sec.id === activeToc.dataset.tocId) : 0;
+      sectionIndex = Math.max(0, idx);
+    }
+    I18N.setLanguage(next);
+    state.settings.language = I18N.lang;
+    saveSettings();
+    applySettings(true);
+    refreshForLanguage(modalKind, sectionIndex);
   }
 
   // ====================================================================== bindings
@@ -1347,6 +1469,11 @@
         toast('单次连续运行上限：' + v.toLocaleString('en-US') + ' 步', 'info', 1600);
       }
     });
+    const languageSelect = $('setting-language');
+    if (languageSelect) languageSelect.addEventListener('change', (e) => switchLanguage(e.target.value));
+    document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
+    });
   }
 
   function bindUI() {
@@ -1390,11 +1517,11 @@
     });
 
     // learn / docs
-    $('btn-open-tutorial').addEventListener('click', () => openDocModal('tutorial.md', 0));
-    $('btn-open-reference').addEventListener('click', () => openDocModal('tutorial.md', 0));
-    $('btn-open-readme').addEventListener('click', () => openDocModal('README.md', 0));
+    $('btn-open-tutorial').addEventListener('click', () => openDocModal(docFileName('tutorial'), 0));
+    $('btn-open-reference').addEventListener('click', () => openDocModal(docFileName('tutorial'), 0));
+    $('btn-open-readme').addEventListener('click', () => openDocModal(docFileName('readme'), 0));
     document.querySelectorAll('[data-tutorial-section]').forEach((btn) => {
-      btn.addEventListener('click', () => openDocModal('tutorial.md', Number(btn.dataset.tutorialSection) - 1));
+      btn.addEventListener('click', () => openDocModal(docFileName('tutorial'), Number(btn.dataset.tutorialSection) - 1));
     });
 
     // tabs
@@ -1493,7 +1620,7 @@
         const hello = state.examples.find((x) => x.id === 'hello-world') || state.examples[0];
         if (hello) openExample(hello.id);
       } else if (action === 'open-tutorial') {
-        openDocModal('tutorial.md', 0);
+        openDocModal(docFileName('tutorial'), 0);
       }
     });
     $('tutorial-content').addEventListener('scroll', () => {
@@ -1609,6 +1736,7 @@
     switchSidebar('files');
 
     api.app.info().then((info) => { appInfo = info; }).catch(() => {});
+    if (api.app.setLanguage) api.app.setLanguage(I18N.lang).catch(() => {});
 
     await loadExamples();
     renderQuickExamples();
@@ -1618,8 +1746,11 @@
       openExample(hello.id, { initial: true });
     } else {
       const fallback = makeTab({
-        name: '未命名.bfpp',
-        content: '++++++++++>[>++++++++++<-]>+.\n# 内存声明后，用 > 让指针进入数组；这段程序会输出字符 e。\n'
+        name: tr('未命名.bfpp', 'Untitled.bfpp'),
+        content: tr(
+          '++++++++++>[>++++++++++<-]>+.\n# 内存声明后，用 > 让指针进入数组；这段程序会输出字符 e。\n',
+          '++++++++++>[>++++++++++<-]>+.\n# After declaring memory, use > to enter the array. This program prints e.\n'
+        )
       });
       state.tabs.push(fallback);
       activateTab(fallback.id, { focus: true });
@@ -1638,7 +1769,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     init().catch((err) => {
       const el = $('terminal-output');
-      if (el) el.textContent = 'IDE 启动失败：' + (err && err.stack ? err.stack : err);
+      if (el) el.textContent = tr('IDE 启动失败：', 'IDE failed to start: ') + (err && err.stack ? err.stack : err);
     });
   });
 })();

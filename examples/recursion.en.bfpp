@@ -1,0 +1,17 @@
+++++++++++++++++
+>                     # Enter cell 0: recursion counter
++++                   # cell0 = 3
+> ++++++++++++++++++++++++++++++++++++++++++     # cell1 = 42 → *
+> ++++++++++          # cell2 = 10 → newline
+<<                    # Back to cell0
+stars                 # Call the recursive function
+>>.                   # Print a newline once the counter reaches zero
+
+[<stars>
+  [                   # While the current cell is not 0
+    -                 # Decrement the counter
+    >.                # Move to cell1 and print one *
+    <                 # Back to the counter
+    stars             # Recursively call itself
+  ]
+]

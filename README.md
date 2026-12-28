@@ -1,3 +1,5 @@
+[English](README.en.md) | 简体中文
+
 <p align="center">
   <img src="build/icon.png" width="112" alt="BF++ Studio 应用图标">
 </p>
@@ -10,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0-7c3aed?style=for-the-badge&logo=github&logoColor=white">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.0-7c3aed?style=for-the-badge&logo=github&logoColor=white">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20x64-0284c7?style=for-the-badge&logo=windows11&logoColor=white">
   <img alt="Tests" src="https://img.shields.io/badge/tests-25%20passing-059669?style=for-the-badge&logo=checkmarx&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-d97706?style=for-the-badge">
@@ -61,8 +63,8 @@
 | **F6 运行**，终端显示输出，右侧同步呈现指针标量与全部 16 个内存单元。 | **Ctrl+B 编译**，无需外部工具链，直接生成可独立运行的 `.exe`。 |
 
 <p align="center">
-  <img src="docs/screenshots/04-tutorial.png" width="94%" alt="BF++ Studio 内置的 BrainFuck++ 中文教程"><br>
-  <sub>内置 12 节中文教程，断网也能随时查阅。</sub>
+  <img src="docs/screenshots/04-tutorial.png" width="94%" alt="BF++ Studio 内置的 BrainFuck++ 教程"><br>
+  <sub>内置 12 节中文 / 英文教程，断网也能随时查阅。</sub>
 </p>
 
 ## 功能亮点
@@ -83,7 +85,8 @@
 - **示例项目**：内置 6 个可直接运行的示例，覆盖 Hello World、乘法字符、字母表、输入回显、函数与递归。
 - **集成输入终端**：运行到 `,` 时自动等待输入，可发送文本或 EOF，并在“终端”面板查看输出。
 - **构建输出面板**：显示每一步构建日志，完成后弹出美观的构建结果卡片，可一键打开输出目录。
-- **离线教程**：完整中文教程内置于应用，并随安装包一起分发，无需联网。
+- **中英双语**：工具栏可一键切换简体中文 / English，界面、示例注释、诊断提示与教程同步切换，并会记住你的语言选择，无需重启。
+- **离线教程**：完整中文与英文教程内置于应用，并随安装包一起分发，无需联网。
 
 ### 可视化调试
 
@@ -103,7 +106,7 @@
 ### 安装步骤
 
 1. 前往 [GitHub Releases](../../releases/latest) 下载最新安装包：
-   `BFPlusPlus-Studio-Setup-1.0.0.exe`
+   `BFPlusPlus-Studio-Setup-1.1.0.exe`
 2. 双击运行安装程序，按向导选择安装目录。
 3. 安装程序会创建 **桌面快捷方式** 与 **开始菜单快捷方式**。
 4. 启动 **BF++ Studio**，开箱即用。
@@ -118,7 +121,7 @@
 2. 点击编辑器左侧第 **7** 行的行号设置断点，按 **F5** 开始调试；程序会在断点处暂停，右侧显示当时的内存与指针。
 3. 按 **F10** 单步，观察指针标量、内存网格和调用栈的变化。
 4. 点击工具栏的 **“编译为 EXE”**（或按 **Ctrl+B**），选择保存位置，即可得到一个可以脱离 IDE 独立运行的 `.exe`。
-5. 点击左侧 **“打开完整教程”**，在 IDE 内查看完整的中文语言教程与更多示例。
+5. 点击左侧 **“打开完整教程”**，在 IDE 内查看完整的中文或英文语言教程与更多示例。
 
 ## 语言速览
 
@@ -199,7 +202,7 @@ printBang         # 再次调用
 Z
 ```
 
-想继续深入？请阅读完整的 [BrainFuck++ 语言教程](docs/tutorial.md)，或在 IDE 中打开内置教程。
+想继续深入？请阅读完整的 [BrainFuck++ 中文语言教程](docs/tutorial.md)、[English tutorial](docs/tutorial.en.md)，或在 IDE 中打开内置教程。
 
 ## 快捷键
 
@@ -270,11 +273,11 @@ npm run build:runtime
 ### 打包 Windows 安装包
 
 ```powershell
-npm run dist            # NSIS 安装包 → dist/BFPlusPlus-Studio-Setup-1.0.0.exe
-npm run dist:portable   # 免安装便携版 → dist/BFPlusPlus-Studio-Portable-1.0.0.exe
+npm run dist            # NSIS 安装包 → dist/BFPlusPlus-Studio-Setup-1.1.0.exe
+npm run dist:portable   # 免安装便携版 → dist/BFPlusPlus-Studio-Portable-1.1.0.exe
 ```
 
-打包由 `electron-builder` 完成，会自动收集 `src/`、`docs/`、`runtime/bfpp-runtime.exe`、`examples/` 与图标，生成带安装向导、桌面快捷方式和开始菜单快捷方式的 Windows x64 安装程序。
+打包由 `electron-builder` 完成，会自动收集 `src/`、`README.md`、`README.en.md`、`docs/`、`runtime/bfpp-runtime.exe`、`examples/` 与图标，生成带安装向导、桌面快捷方式和开始菜单快捷方式的 Windows x64 安装程序。
 
 > [!TIP]
 > 如果 `electron-builder` 在下载 Electron 或 NSIS 工具时卡住，可让打包器直接复用 `node_modules/electron/dist`，并使用国内镜像下载其余工具：
@@ -305,6 +308,7 @@ BrainFuckPlusPlus/
 │        ├─ app.js             # IDE 状态、运行/调试/构建、文档渲染
 │        ├─ editor.js          # 带行号、断点、语法高亮的编辑器
 │        ├─ inspector.js       # 指针标量、内存网格、调用栈、统计
+│        ├─ i18n.js            # 中英双语界面、示例与提示词翻译层
 │        ├─ icons.js           # 内联 SVG 图标
 │        └─ markdown.js        # 零依赖 Markdown 渲染器
 ├─ runtime/
@@ -313,6 +317,7 @@ BrainFuckPlusPlus/
 ├─ examples/                   # 6 个 BF++ 示例 + manifest.json
 ├─ docs/
 │  ├─ tutorial.md              # 完整中文语言教程（12 节）
+│  ├─ tutorial.en.md           # 完整英文语言教程（12 节）
 │  └─ screenshots/             # README 截图（由真实应用生成）
 ├─ scripts/
 │  ├─ bfpp.js                  # check / run / build 命令行工具
@@ -323,7 +328,8 @@ BrainFuckPlusPlus/
 ├─ build/                      # 应用图标源文件与生成资源
 ├─ package.json
 ├─ LICENSE
-└─ README.md
+├─ README.md                  # 简体中文说明
+└─ README.en.md               # English README
 ```
 
 ## 测试

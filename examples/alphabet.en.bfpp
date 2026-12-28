@@ -1,0 +1,7 @@
+++++++++++++++++
+>                      # Enter cell 0
+++++++++++++++++++++++++++                     # cell0 = 26: loop counter
+>+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++    # cell1 = 65 → the character A
+<                      # Back to the counter
+[>.+<-]                # Print character → add one → return to counter and decrement
+>>++++++++++.          # cell2 = 10, print a newline

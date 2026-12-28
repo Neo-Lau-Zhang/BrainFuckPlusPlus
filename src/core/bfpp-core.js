@@ -28,7 +28,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const MAX_MEMORY = 1000000;
   const MAX_NESTING = 512;
   const DEFAULT_CALL_DEPTH = 1024;

@@ -92,6 +92,24 @@ electronApp.whenReady().then(async () => {
     check(await js(win, "window.BFPP && Boolean(window.BFPP.Engine) && Boolean(window.BFPP_Editor) && Boolean(window.BFPP_Inspector)"),
       'language core, editor and inspector modules loaded');
     check(await js(win, "document.querySelector('.editor-input').scrollTop === 0"), 'editor opens at the top of the file');
+    check(await js(win, `(() => {
+      const ta = document.querySelector('.editor-input');
+      const code = document.querySelector('.editor-highlight code');
+      if (!ta || !code) return false;
+      const a = getComputedStyle(ta);
+      const b = getComputedStyle(code);
+      const ctx = document.createElement('canvas').getContext('2d');
+      const width = (style) => {
+        ctx.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+        return ctx.measureText('++++++++++  # Hello 你好').width;
+      };
+      return a.fontFamily === b.fontFamily && a.fontSize === b.fontSize &&
+        a.fontWeight === b.fontWeight && a.fontStyle === b.fontStyle &&
+        a.lineHeight === b.lineHeight && a.letterSpacing === b.letterSpacing &&
+        a.whiteSpace === b.whiteSpace && a.textRendering === b.textRendering &&
+        a.fontFeatureSettings === b.fontFeatureSettings &&
+        Math.abs(width(a) - width(b)) < 0.01;
+    })()`), 'highlight layer shares the textarea font, line height and glyph widths');
     check(await js(win, "document.querySelector('#problems-count').textContent.trim() === '0'"), 'hello world has no diagnostics');
 
     // ------------------------------------------------------------- run

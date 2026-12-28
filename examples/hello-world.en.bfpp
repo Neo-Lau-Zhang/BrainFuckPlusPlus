@@ -1,0 +1,22 @@
+++++++++++++++++
+>   # Enter cell 0 — the real program starts here
+++++++++   # cell0 = 8, the outer loop counter
+[
+  >++++
+  [
+    >++ >+++ >+++ >+ <<<<-
+  ]
+  >+
+  >+
+  >-
+  >>+
+  [<]
+  <-
+]
+>>.              # H
+>---.            # e
++++++++..+++.    # llo
+>>.              # space
+<-.              # o
+<.+++.------.--------.   # remaining characters
+>>+.>++.         # newline

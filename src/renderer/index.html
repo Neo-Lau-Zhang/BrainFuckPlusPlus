@@ -114,7 +114,7 @@
             <div class="side-section">
               <div class="section-heading"><span class="section-label">文档</span></div>
               <div class="doc-actions">
-                <button class="doc-action" id="btn-open-reference"><span data-icon="fileCode"></span><div><strong>语言参考手册</strong><small>docs/tutorial.md</small></div><span data-icon="external"></span></button>
+                <button class="doc-action" id="btn-open-reference"><span data-icon="fileCode"></span><div><strong>语言参考手册</strong><small id="doc-path-tutorial">docs/tutorial.md</small></div><span data-icon="external"></span></button>
                 <button class="doc-action" id="btn-open-readme"><span data-icon="book"></span><div><strong>项目 README</strong><small>快速开始与构建说明</small></div><span data-icon="external"></span></button>
               </div>
             </div>
@@ -122,6 +122,17 @@
 
           <!-- Settings -->
           <section class="sidebar-view" data-view-panel="settings">
+            <div class="setting-card">
+              <div class="setting-title"><span data-icon="globe"></span>界面语言</div>
+              <div class="setting-row">
+                <label for="setting-language">选择应用与教程语言</label>
+              </div>
+              <select id="setting-language" class="select-sm select-full">
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+              <p class="setting-note">即时切换界面语言、示例注释与教程文档，无需重新启动。</p>
+            </div>
             <div class="setting-card">
               <div class="setting-title"><span data-icon="code"></span>编辑器</div>
               <div class="setting-row">
@@ -152,14 +163,14 @@
             </div>
             <div class="setting-card">
               <div class="setting-title"><span data-icon="info"></span>关于</div>
-              <p class="setting-note">BF++ Studio 1.0.0<br/>BrainFuck++ 的离线 IDE、调试器与原生编译器。</p>
+              <p class="setting-note">BF++ Studio 1.1.0<br/>BrainFuck++ 的离线 IDE、调试器与原生编译器。</p>
               <button class="side-btn" id="btn-open-about"><span data-icon="heart"></span>关于 BF++ Studio</button>
             </div>
           </section>
         </div>
         <div class="sidebar-foot">
           <div class="sidebar-foot-status"><span class="foot-led"></span><span id="sidebar-foot-text">本地模式 · 无需联网</span></div>
-          <span class="sidebar-foot-version">v1.0.0</span>
+          <span class="sidebar-foot-version">v1.1.0</span>
         </div>
       </aside>
 
@@ -185,6 +196,10 @@
           <div class="toolbar-sep"></div>
           <button class="tool-btn btn-build" id="btn-build" title="编译为原生 Windows 可执行文件 (Ctrl+B)"><span data-icon="package"></span><span class="tool-label">编译为 EXE</span><span class="build-chip">NATIVE</span></button>
           <div class="toolbar-fill"></div>
+          <div class="lang-switch" id="lang-switch" role="group" aria-label="界面语言">
+            <button type="button" data-lang="zh" data-i18n-ignore>中</button>
+            <button type="button" data-lang="en" data-i18n-ignore>EN</button>
+          </div>
           <div class="runtime-pill" id="runtime-pill" data-state="idle">
             <span class="runtime-led"></span>
             <span id="runtime-label">就绪</span>
@@ -370,7 +385,7 @@
             <div class="tutorial-eyebrow" id="tutorial-modal-eyebrow">DOCUMENTATION</div>
             <h2 id="tutorial-modal-title">BrainFuck++ 教程</h2>
           </div>
-          <span class="tutorial-version">v1.0.0</span>
+          <span class="tutorial-version">v1.1.0</span>
         </div>
         <div class="tutorial-top-actions">
           <span class="tutorial-readtime"><span data-icon="clock"></span>约 12 分钟</span>
@@ -378,8 +393,8 @@
         </div>
       </div>
       <div class="tutorial-layout">
-        <nav class="tutorial-toc" id="tutorial-toc" aria-label="教程目录"></nav>
-        <article class="tutorial-content" id="tutorial-content"></article>
+        <nav class="tutorial-toc" id="tutorial-toc" aria-label="教程目录" data-i18n-ignore></nav>
+        <article class="tutorial-content" id="tutorial-content" data-i18n-ignore></article>
       </div>
     </div>
   </div>
@@ -397,12 +412,12 @@
       </div>
       <h2>BF++ Studio</h2>
       <p class="about-tagline">为 BrainFuck++ 打造的现代 IDE</p>
-      <div class="about-version">VERSION 1.0.0 <span>·</span> ELECTRON</div>
-      <p class="about-desc">纯离线运行。内置语法高亮编辑器、可视化内存调试器、原生 Windows EXE 编译器与完整中文教程。所有代码都在你的电脑上。</p>
+      <div class="about-version">VERSION 1.1.0 <span>·</span> ELECTRON</div>
+      <p class="about-desc">纯离线运行。内置语法高亮编辑器、可视化内存调试器、原生 Windows EXE 编译器与完整中英文教程。所有代码都在你的电脑上。</p>
       <div class="about-features">
         <div><span data-icon="cpu"></span>内存可视化</div>
         <div><span data-icon="package"></span>原生 EXE</div>
-        <div><span data-icon="book"></span>中文教程</div>
+        <div><span data-icon="book"></span>双语教程</div>
         <div><span data-icon="shield"></span>本地离线</div>
       </div>
       <button class="about-btn" id="btn-about-close-2">开始编码</button>
@@ -443,6 +458,7 @@
   <!-- ============================== SCRIPTS ============================== -->
   <script src="../core/bfpp-core.js"></script>
   <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/editor.js"></script>
   <script src="js/inspector.js"></script>
   <script src="js/markdown.js"></script>

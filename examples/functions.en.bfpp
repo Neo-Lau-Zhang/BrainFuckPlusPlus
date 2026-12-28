@@ -1,0 +1,27 @@
+++++++++
+>   # Enter cell 0 — every function shares this memory tape
+
+[<printH>
+  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.
+]
+
+[<printi>
+  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.
+]
+
+[<printBang>
+  +++++++++++++++++++++++++++++++++.
+]
+
+[<newline>
+  ++++++++++.
+]
+
+# Main program: each function writes one character to the current clean cell
+printH
+>
+printi
+>
+printBang
+>
+newline

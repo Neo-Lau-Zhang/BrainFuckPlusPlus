@@ -1,0 +1,8 @@
+++++++++++++++++
+>   # Enter cell 0
+,   # Read the first byte (the program waits for input here)
+[   # Keep going while the current byte is not 0
+  .  # Output the current byte
+  ,  # Read the next byte
+]
+# When input is complete, click EOF in the terminal to end the program

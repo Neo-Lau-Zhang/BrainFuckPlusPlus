@@ -482,6 +482,23 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .runtime-pill[data-state="error"] { color: #fecdd3; border-color: rgba(251, 113, 133, 0.25); }
 .runtime-target { display: flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--line); color: #5c6b91; font-family: var(--font-code); font-size: 9px; }
 .runtime-target svg { width: 11px; height: 11px; }
+.lang-switch {
+  height: 30px; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px;
+  padding: 3px; border-radius: 9px;
+  background: rgba(148, 163, 216, 0.055); border: 1px solid rgba(148, 163, 216, 0.13);
+}
+.lang-switch button {
+  height: 22px; min-width: 28px; padding: 0 7px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent; color: #6b7aa0;
+  font-family: var(--font-display); font-size: 9.5px; font-weight: 600; letter-spacing: 0.02em;
+  transition: 0.15s;
+}
+.lang-switch button:hover { color: #dbe4ff; background: rgba(255, 255, 255, 0.045); }
+.lang-switch button.is-active {
+  color: #fff; background: linear-gradient(135deg, rgba(124, 92, 255, 0.9), rgba(79, 108, 245, 0.86));
+  border-color: rgba(196, 181, 253, 0.32);
+  box-shadow: 0 2px 9px rgba(124, 92, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
 
 /* ================================== WORKBENCH ================================== */
 .workbench { flex: 1; min-height: 0; display: flex; overflow: hidden; position: relative; }
@@ -524,6 +541,20 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
   line-height: 24px; white-space: pre; tab-size: 4; letter-spacing: 0;
   text-rendering: optimizeSpeed; font-feature-settings: "liga" 0, "calt" 0;
   color: #cdd7f2; position: relative; z-index: 1;
+}
+/* The browser's default stylesheet forces <code> to `font-family: monospace`,
+   which differs from the textarea's JetBrains Mono metrics and makes the caret
+   and native selection drift away from the painted glyphs.  Make the highlight
+   code element inherit the exact typography of the input overlay. */
+.editor-highlight code {
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  white-space: inherit;
+  tab-size: inherit;
+  text-rendering: inherit;
+  font-feature-settings: inherit;
+  font-kerning: inherit;
 }
 .editor-input {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -840,6 +871,9 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14p
 .toc-tip-title { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: #d7d0ff; margin-bottom: 4px; }
 .toc-tip-title svg { width: 12px; height: 12px; color: #fcd34d; }
 .toc-tip p { font-size: 9.5px; line-height: 1.75; color: #8e9bc0; }
+html[lang="en"] .toc-item { padding: 6px 9px; font-size: 11.5px; line-height: 1.35; align-items: flex-start; }
+html[lang="en"] .toc-no { margin-top: 1px; }
+html[lang="en"] .toc-tip { margin-top: 12px; }
 .tutorial-content { flex: 1; min-width: 0; overflow-y: auto; padding: 30px 42px 70px; position: relative; scroll-behavior: smooth; user-select: text; }
 .doc-hero { position: relative; overflow: hidden; border-radius: 18px; padding: 25px 25px 23px; margin-bottom: 26px; background: linear-gradient(140deg, rgba(124, 92, 255, 0.34) 0%, rgba(43, 69, 156, 0.2) 46%, rgba(13, 21, 43, 0.9) 100%); border: 1px solid rgba(167, 139, 250, 0.25); }
 .doc-hero::after { content: ''; position: absolute; right: -45px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(34, 211, 238, 0.28), transparent 66%); pointer-events: none; }

@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('bfpp', {
   app: {
     info: () => ipcRenderer.invoke('app:info'),
     setDirty: (info) => ipcRenderer.send('app:set-dirty', info),
+    setLanguage: (language) => ipcRenderer.invoke('app:set-language', language),
     openExternal: (url) => ipcRenderer.invoke('shell:open-external', url)
   }
 });

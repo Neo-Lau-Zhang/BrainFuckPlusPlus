@@ -1,0 +1,7 @@
+++++++++++++++++
+>   # Enter cell 0
+
+++++++++++       # cell0 = 10
+[>++++++<-]      # Loop 10 times, adding 6 to cell1 each time → 60
+>+++++.          # cell1 = 60 + 5 = 65 → the character A
+>++++++++++.     # cell2 = 10 → newline

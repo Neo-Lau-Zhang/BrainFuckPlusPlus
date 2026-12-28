@@ -1,6 +1,6 @@
 {
   "name": "bfplusplus-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "BF++ Studio — a beautifully crafted IDE for the BrainFuck++ language, with visual debugging and native Windows EXE compilation.",
   "main": "src/main/main.js",
   "author": "BF++ Studio Contributors",
@@ -41,6 +41,7 @@
       "src/**/*",
       "package.json",
       "README.md",
+      "README.en.md",
       "LICENSE",
       "docs/**/*",
       "build/icon.ico"

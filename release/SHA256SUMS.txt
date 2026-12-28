@@ -1,0 +1,2 @@
+3c9502abb74c42bf5f3421aa022d05705711680d2895c0de146417f35efbdcd1  BFPlusPlus-Studio-Setup-1.1.0.exe
+8aa1f40e8a1f3774ad8de1466bb4d04a19c06fd343725eb2c5a56cd2b355f408  BFPlusPlus-Studio-1.1.0-win-x64.7z

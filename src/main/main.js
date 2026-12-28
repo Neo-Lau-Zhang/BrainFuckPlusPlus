@@ -15,19 +15,24 @@ let mainWindow = null;
 let lastBuildDir = null;
 let dirtyState = { dirty: false, title: '未命名.bfpp' };
 let forceClose = false;
+let uiLanguage = 'zh';
+
+function L(zh, en) {
+  return uiLanguage === 'en' ? en : zh;
+}
 
 function examplesDir() {
   return app.isPackaged ? path.join(process.resourcesPath, 'examples') : path.join(__dirname, '..', '..', 'examples');
 }
 
 function docPath(name) {
-  const allowed = new Set(['tutorial.md', 'README.md']);
+  const allowed = new Set(['tutorial.md', 'tutorial.en.md', 'README.md', 'README.en.md']);
   if (!allowed.has(name)) throw new Error('Document not available: ' + name);
   // In development resolve from the project root rather than app.getAppPath():
   // the latter points at the entry script's folder for alternate entry points
   // such as `electron scripts/capture.js`.
   const base = app.isPackaged ? app.getAppPath() : path.join(__dirname, '..', '..');
-  return path.join(base, name === 'README.md' ? 'README.md' : 'docs/' + name);
+  return path.join(base, name.startsWith('README') ? name : 'docs/' + name);
 }
 
 function stubPath() {
@@ -80,12 +85,13 @@ function createWindow() {
     event.preventDefault();
     const choice = dialog.showMessageBoxSync(mainWindow, {
       type: 'warning',
-      buttons: ['取消', '仍然退出'],
+      buttons: [L('取消', 'Cancel'), L('仍然退出', 'Quit Anyway')],
       defaultId: 0,
       cancelId: 0,
       title: 'BF++ Studio',
-      message: '有尚未保存的更改',
-      detail: '“' + dirtyState.title + '”有未保存的修改。现在退出将丢失这些修改。',
+      message: L('有尚未保存的更改', 'Unsaved changes'),
+      detail: L('“' + dirtyState.title + '”有未保存的修改。现在退出将丢失这些修改。',
+        '“' + dirtyState.title + '” has unsaved changes. Quitting now will lose them.'),
       noLink: true
     });
     if (choice === 1) { forceClose = true; mainWindow.destroy(); }
@@ -119,16 +125,20 @@ ipcMain.on('app:set-dirty', (_e, info) => {
   dirtyState = { dirty: !!info.dirty, title: String(info.title || '未命名.bfpp') };
   mainWindow.setTitle(APP_NAME + ' — ' + dirtyState.title + (dirtyState.dirty ? ' *' : ''));
 });
+ipcMain.handle('app:set-language', (_e, language) => {
+  uiLanguage = language === 'en' ? 'en' : 'zh';
+  return uiLanguage;
+});
 
 // ------------------------------------------------------------------ dialogs
 ipcMain.handle('dialog:open-file', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: '打开 BF++ 源文件',
+    title: L('打开 BF++ 源文件', 'Open BF++ Source File'),
     properties: ['openFile', 'multiSelections'],
     filters: [
-      { name: 'BrainFuck++ 源文件', extensions: ['bfpp', 'bpp', 'bf'] },
-      { name: '文本文件', extensions: ['txt', 'md'] },
-      { name: '所有文件', extensions: ['*'] }
+      { name: L('BrainFuck++ 源文件', 'BrainFuck++ Source Files'), extensions: ['bfpp', 'bpp', 'bf'] },
+      { name: L('文本文件', 'Text Files'), extensions: ['txt', 'md'] },
+      { name: L('所有文件', 'All Files'), extensions: ['*'] }
     ]
   });
   if (result.canceled) return { canceled: true, files: [] };
@@ -138,7 +148,7 @@ ipcMain.handle('dialog:open-file', async () => {
       const content = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
       files.push({ path: file, name: path.basename(file), content });
     } catch (err) {
-      return { canceled: false, files, error: '无法读取 ' + file + ': ' + err.message };
+      return { canceled: false, files, error: L('无法读取 ', 'Unable to read ') + file + ': ' + err.message };
     }
   }
   return { canceled: false, files };
@@ -146,19 +156,19 @@ ipcMain.handle('dialog:open-file', async () => {
 
 ipcMain.handle('dialog:save-file', async (_e, opts) => {
   opts = opts || {};
-  const base = relSafeName(opts.defaultName || '未命名.bfpp').replace(/\.bfpp$/i, '');
+  const base = relSafeName(opts.defaultName || L('未命名.bfpp', 'Untitled.bfpp')).replace(/\.bfpp$/i, '');
   let defaultPath = opts.path || path.join(app.getPath('documents'), (base || 'program') + '.bfpp');
   const result = await dialog.showSaveDialog(mainWindow, {
-    title: '保存 BF++ 源文件',
+    title: L('保存 BF++ 源文件', 'Save BF++ Source File'),
     defaultPath,
-    filters: [{ name: 'BrainFuck++ 源文件', extensions: ['bfpp'] }, { name: '所有文件', extensions: ['*'] }]
+    filters: [{ name: L('BrainFuck++ 源文件', 'BrainFuck++ Source Files'), extensions: ['bfpp'] }, { name: L('所有文件', 'All Files'), extensions: ['*'] }]
   });
   if (result.canceled || !result.filePath) return { canceled: true };
   try {
     fs.writeFileSync(result.filePath, String(opts.content == null ? '' : opts.content), 'utf8');
     return { canceled: false, path: result.filePath, name: path.basename(result.filePath) };
   } catch (err) {
-    return { canceled: false, error: '保存失败：' + err.message };
+    return { canceled: false, error: L('保存失败：', 'Save failed: ') + err.message };
   }
 });
 
@@ -168,7 +178,7 @@ ipcMain.handle('fs:write-file', async (_e, opts) => {
     fs.writeFileSync(opts.path, String(opts.content == null ? '' : opts.content), 'utf8');
     return { ok: true, path: opts.path };
   } catch (err) {
-    return { ok: false, error: '保存失败：' + err.message };
+    return { ok: false, error: L('保存失败：', 'Save failed: ') + err.message };
   }
 });
 
@@ -177,13 +187,13 @@ ipcMain.handle('fs:read-file', async (_e, filePath) => {
     const content = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
     return { ok: true, path: filePath, name: path.basename(filePath), content };
   } catch (err) {
-    return { ok: false, error: '读取失败：' + err.message };
+    return { ok: false, error: L('读取失败：', 'Read failed: ') + err.message };
   }
 });
 
 ipcMain.handle('dialog:open-folder', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: '打开工作区文件夹',
+    title: L('打开工作区文件夹', 'Open Workspace Folder'),
     properties: ['openDirectory']
   });
   return { canceled: result.canceled, path: result.canceled ? null : result.filePaths[0] };
@@ -193,7 +203,7 @@ ipcMain.handle('dialog:confirm', async (_e, opts) => {
   opts = opts || {};
   const res = await dialog.showMessageBox(mainWindow, {
     type: opts.type || 'question',
-    buttons: opts.buttons || ['取消', '确定'],
+    buttons: opts.buttons || [L('取消', 'Cancel'), L('确定', 'OK')],
     defaultId: opts.defaultId == null ? 0 : opts.defaultId,
     cancelId: opts.cancelId == null ? 0 : opts.cancelId,
     title: opts.title || APP_NAME,
@@ -241,11 +251,11 @@ function scanDir(root, relative, depth, budget) {
 
 ipcMain.handle('fs:scan-folder', async (_e, root) => {
   try {
-    if (!root || !fs.statSync(root).isDirectory()) return { ok: false, error: '文件夹不存在' };
+    if (!root || !fs.statSync(root).isDirectory()) return { ok: false, error: L('文件夹不存在', 'Folder does not exist') };
     const tree = scanDir(root, '', 0, { count: 0 });
     return { ok: true, root, name: path.basename(root), tree };
   } catch (err) {
-    return { ok: false, error: '无法读取工作区：' + err.message };
+    return { ok: false, error: L('无法读取工作区：', 'Unable to read workspace: ') + err.message };
   }
 });
 
@@ -257,11 +267,15 @@ ipcMain.handle('examples:list', async () => {
     const items = manifest.map((item) => {
       let source = '';
       try { source = fs.readFileSync(path.join(dir, item.file), 'utf8'); } catch (_) { source = ''; }
-      return Object.assign({}, item, { source });
+      let sourceEn = source;
+      if (item.file_en) {
+        try { sourceEn = fs.readFileSync(path.join(dir, item.file_en), 'utf8'); } catch (_) { sourceEn = source; }
+      }
+      return Object.assign({}, item, { source, source_en: sourceEn });
     });
     return { ok: true, items };
   } catch (err) {
-    return { ok: false, items: [], error: '示例加载失败：' + err.message };
+    return { ok: false, items: [], error: L('示例加载失败：', 'Failed to load examples: ') + err.message };
   }
 });
 
@@ -270,7 +284,7 @@ ipcMain.handle('docs:read', async (_e, name) => {
     const content = fs.readFileSync(docPath(name), 'utf8');
     return { ok: true, name, content };
   } catch (err) {
-    return { ok: false, error: '文档读取失败：' + err.message };
+    return { ok: false, error: L('文档读取失败：', 'Failed to read document: ') + err.message };
   }
 });
 
@@ -280,10 +294,10 @@ ipcMain.handle('build:exe', async (_e, opts) => {
   const base = relSafeName(opts.suggestedName || 'program');
   const defaultDir = lastBuildDir || app.getPath('documents');
   const result = await dialog.showSaveDialog(mainWindow, {
-    title: '编译为 Windows 可执行文件',
+    title: L('编译为 Windows 可执行文件', 'Compile to Windows Executable'),
     defaultPath: path.join(defaultDir, base + '.exe'),
-    buttonLabel: '编译并保存',
-    filters: [{ name: 'Windows 可执行文件 (*.exe)', extensions: ['exe'] }]
+    buttonLabel: L('编译并保存', 'Compile & Save'),
+    filters: [{ name: L('Windows 可执行文件 (*.exe)', 'Windows Executable (*.exe)'), extensions: ['exe'] }]
   });
   if (result.canceled || !result.filePath) return { canceled: true };
   let outputPath = result.filePath;
